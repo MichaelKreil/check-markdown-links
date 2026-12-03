@@ -60,7 +60,14 @@ export async function checkDocuments(directory: string, skipHosts: Set<string> =
 		let error;
 
 		try {
-			await checkLink(link);
+			const status = await checkLink(link);
+			if (status === 'rate-limited') {
+				errors.warn(
+					`External link not checked "${link}"`,
+					filenames,
+					'The server answered 429 Too Many Requests on every attempt, so it is unknown whether the link works.'
+				);
+			}
 			return;
 		} catch (err) {
 			error = String(err);
